@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TheBeautyBar305 | Miel Simone Luxury Booking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <style>
+        :root { --soft-pink:#FFD1DC; --deep-pink:#F48FB1; --glass:rgba(255,255,255,0.85); --bg:#fff; }
+        * { margin:0; padding:0; box-sizing:border-box; scroll-behavior:smooth; }
+        body { font-family:'Montserrat',sans-serif; background:#fff; color:#4a4a4a; overflow-x:hidden; }
+
+        nav { position:fixed; top:0; width:100%; padding:25px 80px; display:flex; justify-content:space-between; align-items:center; background:var(--glass); backdrop-filter:blur(15px); z-index:1000; border-bottom:1px solid rgba(244,143,177,0.1); }
+        .logo { font-family:'Great Vibes',cursive; font-size:2.5rem; color:var(--deep-pink); text-decoration:none; }
+        .nav-links a { text-decoration:none; color:#666; margin-left:40px; font-size:0.75rem; letter-spacing:2px; text-transform:uppercase; font-weight:600; transition:0.3s; }
+        .nav-links a:hover { color:var(--deep-pink); }
+        .nav-links a.active-link { color:var(--deep-pink); font-weight:700; }
+        .menu-toggle { display:none; font-size:1.5rem; cursor:pointer; background:none; border:none; color:#4a4a4a; }
+
+        .hero { position:relative; height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden; }
+        .hero-video { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; z-index:-1; }
+        .hero-overlay { display:none; }
+        .hero-content { position:relative; z-index:1; }
+        .hero h1 { font-family:'Great Vibes',cursive; font-size:7rem; color:#fff; text-shadow:0 2px 30px rgba(0,0,0,0.35),0 0 80px rgba(244,143,177,0.4); }
+        .hero p { letter-spacing:8px; text-transform:uppercase; font-size:1rem; color:rgba(255,255,255,0.92); text-shadow:0 1px 12px rgba(0,0,0,0.4); }
+        .hero-cta { margin-top:30px; display:inline-block; padding:16px 40px; background:rgba(244,143,177,0.85); color:#fff; border-radius:50px; text-decoration:none; font-size:0.75rem; letter-spacing:3px; text-transform:uppercase; font-weight:600; backdrop-filter:blur(6px); transition:0.3s; }
+        .hero-cta:hover { background:var(--deep-pink); transform:translateY(-2px); }
+
+        .container { max-width:1200px; margin:0 auto; padding:100px 20px; }
+
+        .steps { display:flex; justify-content:center; align-items:center; margin-bottom:50px; }
+        .step { display:flex; align-items:center; gap:10px; font-size:0.7rem; letter-spacing:2px; text-transform:uppercase; font-weight:700; color:#ccc; transition:0.3s; }
+        .step.active { color:var(--deep-pink); }
+        .step.done { color:#bbb; }
+        .step-num { width:32px; height:32px; border-radius:50%; border:2px solid currentColor; display:flex; align-items:center; justify-content:center; font-size:0.75rem; flex-shrink:0; }
+        .step-divider { width:50px; height:1px; background:#eee; margin:0 8px; }
+
+        .booking-panel { background:white; padding:60px; border-radius:40px; box-shadow:0 30px 60px rgba(0,0,0,0.05); border:1px solid #fff0f3; display:none; }
+        .booking-panel.active { display:block; }
+
+        .booking-grid { display:grid; grid-template-columns:1fr 1.5fr; gap:60px; }
+
+        .service-card { background:#fffafa; padding:25px; border-radius:20px; margin-bottom:16px; cursor:pointer; transition:0.4s; border:1px solid transparent; display:flex; justify-content:space-between; align-items:center; }
+        .service-card:hover { transform:translateX(8px); border-color:var(--deep-pink); }
+        .service-card.active { border-color:var(--deep-pink); background:white; box-shadow:0 10px 20px rgba(244,143,177,0.1); }
+
+        .calendar-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; }
+        .cal-weekdays { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:8px; }
+        .cal-weekday { text-align:center; font-size:0.62rem; letter-spacing:1px; text-transform:uppercase; color:#ccc; font-weight:700; padding:4px 0; }
+        .calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+        .cal-day { padding:11px 4px; background:#fafafa; border-radius:10px; text-align:center; cursor:pointer; transition:0.2s; font-size:0.82rem; }
+        .cal-day:hover:not(.past):not(.empty) { background:#fff0f3; }
+        .cal-day.selected { background:var(--deep-pink); color:white; }
+        .cal-day.past { opacity:0.3; cursor:not-allowed; pointer-events:none; }
+        .cal-day.empty { background:transparent; cursor:default; }
+
+        .time-slots { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:15px; }
+        .time-slot { padding:11px 5px; background:#fafafa; border-radius:10px; text-align:center; cursor:pointer; transition:0.2s; font-size:0.75rem; border:1px solid transparent; }
+        .time-slot:hover { border-color:var(--deep-pink); background:#fff0f3; }
+        .time-slot.selected { background:var(--deep-pink); color:white; border-color:var(--deep-pink); }
+        .time-slot.booked { background:#f5f5f5; color:#ccc; cursor:not-allowed; text-decoration:line-through; font-size:0.7rem; }
+        .time-slot.pending-slot { background:#fff8e1; color:#e6a020; cursor:not-allowed; font-size:0.7rem; }
+
+        input[type=text], input[type=tel], input[type=email], textarea, select { width:100%; padding:16px 18px; border-radius:14px; border:1px solid #eee; margin-bottom:14px; font-family:inherit; font-size:0.88rem; outline:none; transition:border 0.2s; }
+        input:focus, textarea:focus { border-color:var(--deep-pink); }
+
+        .btn { background:var(--deep-pink); color:white; border:none; padding:20px; border-radius:50px; width:100%; font-weight:600; cursor:pointer; transition:0.3s; text-transform:uppercase; letter-spacing:2px; font-size:0.78rem; box-shadow:0 8px 25px rgba(244,143,177,0.4); }
+        .btn:hover { transform:translateY(-2px); box-shadow:0 14px 35px rgba(244,143,177,0.5); background:#e87da6; }
+        .btn-outline { background:transparent; color:var(--deep-pink); border:2px solid var(--deep-pink); padding:18px 30px; border-radius:50px; cursor:pointer; transition:0.3s; font-weight:600; font-size:0.75rem; letter-spacing:2px; text-transform:uppercase; white-space:nowrap; }
+        .btn-outline:hover { background:var(--deep-pink); color:white; }
+        .btn-row { display:flex; gap:15px; margin-top:15px; }
+        .btn-row .btn { flex:2; }
+        .btn-row .btn-outline { flex:1; }
+
+        .terms-container { display:flex; align-items:flex-start; gap:15px; margin:20px 0; background:#fffafa; padding:20px; border-radius:20px; border:1px solid #fff0f3; }
+        .checkbox-wrapper { position:relative; cursor:pointer; display:flex; align-items:center; flex-shrink:0; margin-top:2px; }
+        .checkbox-wrapper input { position:absolute; opacity:0; cursor:pointer; height:0; width:0; }
+        .checkmark { height:24px; width:24px; background-color:#fff; border:2px solid var(--soft-pink); border-radius:6px; transition:all 0.3s ease; display:inline-block; position:relative; }
+        .checkbox-wrapper:hover input ~ .checkmark { border-color:var(--deep-pink); }
+        .checkbox-wrapper input:checked ~ .checkmark { background-color:var(--deep-pink); border-color:var(--deep-pink); }
+        .checkmark:after { content:""; position:absolute; display:none; left:7px; top:3px; width:6px; height:11px; border:solid white; border-width:0 2.5px 2.5px 0; transform:rotate(45deg); }
+        .checkbox-wrapper input:checked ~ .checkmark:after { display:block; }
+        .terms-text { font-size:0.83rem; color:#666; line-height:1.6; }
+
+        .section-label { font-size:0.68rem; font-weight:700; color:var(--deep-pink); letter-spacing:2px; text-transform:uppercase; display:block; margin-bottom:18px; }
+
+        .deposit-reminder { background:#fff5f7; padding:20px 25px; border-radius:20px; border:2px dashed var(--deep-pink); text-align:center; margin:20px 0; }
+        .deposit-reminder strong { color:var(--deep-pink); display:block; margin-bottom:6px; font-size:0.9rem; }
+        .deposit-reminder small { color:#aaa; font-size:0.78rem; }
+
+        .summary-card { background:#fff5f8; border-radius:20px; padding:22px; margin-bottom:22px; border:1px solid #ffd6e4; }
+        .summary-card h4 { font-size:0.68rem; letter-spacing:2px; text-transform:uppercase; color:var(--deep-pink); margin-bottom:14px; }
+        .summary-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #ffeaf0; font-size:0.83rem; }
+        .summary-row:last-child { border-bottom:none; font-weight:700; }
+        .summary-row span:last-child { color:var(--deep-pink); font-weight:600; }
+
+        .payment-box { background:linear-gradient(135deg,#fff5f8,#fff); border:2px dashed var(--deep-pink); border-radius:30px; padding:40px; text-align:center; margin-bottom:30px; }
+        .payment-box h2 { font-family:'Great Vibes',cursive; font-size:3rem; color:var(--deep-pink); margin-bottom:8px; }
+        .deposit-amount { font-size:2.8rem; font-weight:700; color:#333; margin:10px 0; }
+        .payment-box p { color:#888; font-size:0.83rem; line-height:1.7; }
+        .pay-links { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin:22px 0; }
+        .pay-link { display:inline-flex; align-items:center; justify-content:center; width:72px; height:72px; border-radius:20px; text-decoration:none; transition:0.3s; flex-shrink:0; }
+        .pay-link:hover { transform:translateY(-4px); box-shadow:0 12px 28px rgba(0,0,0,0.18); }
+        .pay-link.cashapp  { background:#00C244; }
+        .pay-link.zelle    { background:#6D1ED4; }
+        .pay-link.applepay { background:#000; }
+
+        .upload-zone { border:2px dashed #e0e0e0; border-radius:20px; padding:35px 20px; text-align:center; cursor:pointer; transition:0.3s; margin-bottom:14px; background:#fafafa; }
+        .upload-zone:hover { border-color:var(--deep-pink); background:#fff5f8; }
+        .upload-zone.has-file { border-color:var(--deep-pink); background:#fff0f6; }
+        .upload-zone .upload-icon { font-size:2.2rem; margin-bottom:8px; }
+        .upload-zone p { color:#aaa; font-size:0.83rem; }
+        .upload-zone.has-file p { color:var(--deep-pink); font-weight:600; }
+        .upload-or { text-align:center; color:#ccc; font-size:0.78rem; margin:14px 0; letter-spacing:2px; }
+
+        .policy-preview { background:#fafafa; border-radius:16px; padding:22px; margin:18px 0; max-height:180px; overflow-y:auto; font-size:0.8rem; line-height:1.8; color:#777; border:1px solid #eee; }
+        .policy-preview h4 { font-size:0.78rem; font-weight:700; color:#444; margin:12px 0 4px; }
+        .policy-preview h4:first-child { margin-top:0; }
+
+        .success-screen { text-align:center; padding:30px 20px; }
+        .success-icon { font-size:4rem; margin-bottom:16px; }
+        .success-screen h2 { font-family:'Great Vibes',cursive; font-size:4rem; color:var(--deep-pink); margin-bottom:16px; }
+        .success-screen p { color:#888; line-height:1.9; font-size:0.88rem; max-width:500px; margin:0 auto 12px; }
+        .pending-badge { display:inline-block; background:#e8f5ee; color:#2e7d5a; padding:8px 22px; border-radius:50px; font-size:0.72rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:16px; }
+
+        .warning-note { background:#fff3e0; border-left:4px solid #e6a020; padding:14px 18px; border-radius:0 12px 12px 0; margin:20px 0; font-size:0.8rem; color:#b37a00; line-height:1.6; }
+
+        /* ── INSTAGRAM SECTION ── */
+        .instagram-section { max-width:1200px; margin:0 auto; padding:0 20px 80px; text-align:center; }
+        .instagram-section .section-heading { font-family:'Great Vibes',cursive; font-size:3.5rem; color:var(--deep-pink); margin-bottom:8px; }
+        .instagram-section .section-sub { font-size:0.72rem; letter-spacing:3px; text-transform:uppercase; color:#bbb; margin-bottom:30px; }
+        .instagram-frame { display:inline-block; position:relative; border-radius:24px; overflow:hidden; box-shadow:0 20px 50px rgba(244,143,177,0.2); transition:0.3s; max-width:380px; width:100%; border:3px solid #fff0f3; }
+        .instagram-frame:hover { transform:scale(1.02); box-shadow:0 28px 60px rgba(244,143,177,0.3); }
+        .instagram-frame img { width:100%; display:block; }
+        .instagram-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(244,143,177,0.85) 0%,transparent 50%); display:flex; align-items:flex-end; justify-content:center; padding:24px; opacity:0; transition:0.3s; }
+        .instagram-frame:hover .instagram-overlay { opacity:1; }
+        .instagram-overlay span { color:white; font-size:0.8rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; }
+        .instagram-handle { display:inline-block; margin-top:18px; font-size:0.85rem; color:var(--deep-pink); font-weight:700; letter-spacing:1px; }
+
+        /* ── RESCHEDULE SECTION ── */
+        .reschedule-section { max-width:1200px; margin:0 auto; padding:0 20px 100px; }
+        .reschedule-box { background:white; border-radius:30px; padding:50px 60px; box-shadow:0 20px 50px rgba(0,0,0,0.04); border:1px solid #fff0f3; display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+        .reschedule-box h2 { font-family:'Great Vibes',cursive; font-size:3rem; color:var(--deep-pink); margin-bottom:10px; }
+        .reschedule-box .reschedule-label { font-size:0.68rem; letter-spacing:2px; text-transform:uppercase; color:var(--deep-pink); font-weight:700; margin-bottom:8px; display:block; }
+        .reschedule-box p { font-size:0.88rem; color:#888; line-height:1.8; margin-bottom:20px; }
+        .reschedule-form input, .reschedule-form select, .reschedule-form textarea { width:100%; padding:16px 18px; border-radius:14px; border:1px solid #eee; margin-bottom:14px; font-family:inherit; font-size:0.88rem; outline:none; transition:border 0.2s; }
+        .reschedule-form input:focus, .reschedule-form select:focus { border-color:var(--deep-pink); }
+        .reschedule-note { background:#fff5f8; border-radius:14px; padding:16px 20px; font-size:0.8rem; color:#d8819d; line-height:1.7; margin-bottom:20px; border-left:4px solid var(--deep-pink); }
+
+        footer { text-align:center; padding:40px; font-size:0.7rem; color:#bbb; letter-spacing:2px; text-transform:uppercase; border-top:1px solid #fff0f3; }
+
+        @media (max-width:992px) {
+            nav { padding:20px; }
+            .menu-toggle { display:block; }
+            .nav-links { display:none; position:absolute; top:100%; left:0; width:100%; background:var(--glass); flex-direction:column; padding:20px; border-bottom:1px solid #eee; text-align:center; backdrop-filter:blur(15px); }
+            .nav-links.active { display:flex; }
+            .nav-links a { margin:15px 0; font-size:0.9rem; margin-left:0; }
+            .booking-grid { grid-template-columns:1fr; gap:30px; }
+            .booking-panel { padding:30px 20px; }
+            .time-slots { grid-template-columns:repeat(2,1fr); }
+            .reschedule-box { grid-template-columns:1fr; gap:30px; padding:35px 25px; }
+        }
+        @media (max-width:480px) {
+            .hero h1 { font-size:3.8rem; }
+            .container { padding:60px 12px; }
+            .step span:not(.step-num) { display:none; }
+            .step-divider { width:20px; }
+            .pay-links { flex-direction:row; justify-content:center; }
+            .instagram-frame { max-width:100%; }
+            .reschedule-box { padding:25px 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="logo">TheBeautyBar305</a>
+    <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+    <div class="nav-links" id="navLinks">
+        <a href="services.html">Services</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="about.html">About Me</a>
+        <a href="index.html">Book Now</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <video autoplay muted loop playsinline class="hero-video">
+        <source src="BeautyBar.mp4" type="video/mp4">
+    </video>
+    <div class="hero-overlay"></div>
+    <div class="hero-content" data-aos="fade-up" data-aos-duration="1500">
+        <h1>Miel Simone</h1>
+        <p>Luxury Hair Artistry • Miami, FL</p>
+        <a href="#booking" class="hero-cta">Book Your Appointment</a>
+    </div>
+</section>
+
+<div class="container" id="booking">
+
+    <!-- STEP INDICATOR -->
+    <div class="steps" data-aos="fade-up">
+        <div class="step active" id="step-ind-1"><span class="step-num">1</span><span>Service & Date</span></div>
+        <div class="step-divider"></div>
+        <div class="step" id="step-ind-2"><span class="step-num">2</span><span>Your Info</span></div>
+        <div class="step-divider"></div>
+        <div class="step" id="step-ind-3"><span class="step-num">3</span><span>Pay & Submit</span></div>
+        <div class="step-divider"></div>
+        <div class="step" id="step-ind-4"><span class="step-num">4</span><span>Confirm</span></div>
+    </div>
+
+    <!-- STEP 1: SERVICE + CALENDAR + TIME -->
+    <div class="booking-panel active" id="panel-1" data-aos="fade-up">
+        <div class="booking-grid">
+            <div>
+                <span class="section-label">01. Select Service</span>
+
+                <div class="service-card" onclick="selectService('Wig Frontal Install','$65',this)">
+                    <div>
+                        <div style="font-weight:600;">Wig Frontal Install</div>
+                        <div style="font-size:0.73rem;color:#bbb;margin-top:4px;">+ $20 for styling</div>
+                    </div>
+                    <div style="color:var(--deep-pink);font-weight:700;">$65</div>
+                </div>
+                <div class="service-card" onclick="selectService('Loc Retwist','$50',this)">
+                    <div>
+                        <div style="font-weight:600;">Loc Retwist</div>
+                        <div style="font-size:0.73rem;color:#bbb;margin-top:4px;">Healthy &amp; neat locs</div>
+                    </div>
+                    <div style="color:var(--deep-pink);font-weight:700;">$50</div>
+                </div>
+                <div class="service-card" onclick="selectService('Closure Install','$35',this)">
+                    <div>
+                        <div style="font-weight:600;">Closure Install</div>
+                        <div style="font-size:0.73rem;color:#bbb;margin-top:4px;">+ $20 for styling</div>
+                    </div>
+                    <div style="color:var(--deep-pink);font-weight:700;">$35</div>
+                </div>
+                <div class="service-card" onclick="selectService('Touch-Up','$20',this)">
+                    <div>
+                        <div style="font-weight:600;">Touch-Up</div>
+                        <div style="font-size:0.73rem;color:#bbb;margin-top:4px;">Edges, hairline & style refresh</div>
+                    </div>
+                    <div style="color:var(--deep-pink);font-weight:700;">$20</div>
+                </div>
+                <div class="service-card" onclick="selectService('Reinstall','$50',this)">
+                    <div>
+                        <div style="font-weight:600;">Reinstall</div>
+                        <div style="font-size:0.73rem;color:#bbb;margin-top:4px;">Full removal & fresh install</div>
+                    </div>
+                    <div style="color:var(--deep-pink);font-weight:700;">$50</div>
+                </div>
+                <div class="service-card" onclick="selectService('Sew In','$100',this)">
+                    <div>
+                        <div style="font-weight:600;">Sew In</div>
+                        <div style="font-size:0.73rem;color:#bbb;margin-top:4px;">Professional long-lasting install</div>
+                    </div>
+                    <div style="color:var(--deep-pink);font-weight:700;">$100</div>
+                </div>
+
+                <div class="deposit-reminder">
+                    <strong>$10 Non-Refundable Deposit</strong>
+                    <small>Required to hold your appointment slot</small>
+                </div>
+            </div>
+            <div>
+                <span class="section-label">02. Pick a Date</span>
+                <div class="calendar-header">
+                    <button type="button" onclick="moveMonth(-1)" style="border:none;background:none;cursor:pointer;font-size:1.1rem;color:#aaa;">❮</button>
+                    <h3 id="monthYear" style="font-size:0.88rem;letter-spacing:2px;font-weight:600;"></h3>
+                    <button type="button" onclick="moveMonth(1)" style="border:none;background:none;cursor:pointer;font-size:1.1rem;color:#aaa;">❯</button>
+                </div>
+                <div class="cal-weekdays">
+                    <div class="cal-weekday">Su</div><div class="cal-weekday">Mo</div><div class="cal-weekday">Tu</div>
+                    <div class="cal-weekday">We</div><div class="cal-weekday">Th</div><div class="cal-weekday">Fr</div><div class="cal-weekday">Sa</div>
+                </div>
+                <div class="calendar-grid" id="calendar"></div>
+
+                <div id="timeSection" style="display:none;margin-top:28px;">
+                    <span class="section-label">03. Pick a Time</span>
+                    <div class="time-slots" id="timeSlots"></div>
+                </div>
+                <button class="btn" style="margin-top:30px;" onclick="goToStep2()">Continue →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 2: PERSONAL INFO + POLICY -->
+    <div class="booking-panel" id="panel-2">
+        <div style="max-width:560px;margin:0 auto;">
+            <span class="section-label">04. Your Information</span>
+            <div class="summary-card" id="step2Summary"></div>
+            <input type="text" id="clientName" placeholder="Full Name" required>
+            <input type="tel" id="clientPhone" placeholder="Phone Number" required>
+            <input type="email" id="clientEmail" placeholder="Email Address" required>
+            <textarea id="clientNotes" rows="3" placeholder="Notes for Miel Simone... (optional)"></textarea>
+            <div class="terms-container">
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="termsCheck">
+                    <span class="checkmark"></span>
+                </label>
+                <label for="termsCheck" class="terms-text">
+                    I have read and agree to the <strong>BeautyBar305 Salon Policies</strong> below. I understand that a <strong>$10.00 non-refundable deposit</strong> is required and my slot is only confirmed after manual verification.
+                </label>
+            </div>
+            <div class="policy-preview">
+                <h4>1. Non-Refundable Deposit</h4>
+                A $10 deposit is required to secure your appointment. It is non-refundable and applied toward your total cost. Your appointment is not confirmed until the deposit has been received and manually verified.
+                <h4>2. Appointment Confirmation</h4>
+                Submitting a booking request puts your time slot in "Pending" status. You will receive confirmation once your deposit has been reviewed by Miel Simone directly.
+                <h4>3. Rescheduling &amp; Cancellations</h4>
+                Reschedule at least 24 hours in advance to transfer your deposit. Cancellations made less than 24 hours before or no-shows forfeit the deposit.
+                <h4>4. Late Policy</h4>
+                Clients arriving more than 15 minutes late may have their appointment cancelled and the deposit will not be refunded.
+            </div>
+            <div class="btn-row">
+                <button class="btn-outline" onclick="goToStep(1)">← Back</button>
+                <button class="btn" onclick="goToStep3()">Continue →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 3: PAYMENT + SUBMIT -->
+    <div class="booking-panel" id="panel-3">
+        <div style="max-width:580px;margin:0 auto;">
+            <div class="payment-box">
+                <h2>Send Your Deposit</h2>
+                <div class="deposit-amount">$10.00</div>
+                <p>Send your $10 non-refundable deposit via <strong>Cash App, Zelle, or Apple Pay</strong> to secure your appointment, then hit <strong>Submit Booking</strong> below.</p>
+                <div class="pay-links">
+
+                    <!-- Cash App -->
+                    <a href="https://cash.app/$mielsimonee" target="_blank" class="pay-link cashapp" title="Cash App: $mielsimonee">
+                        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M21.07 14.13c-.48-.2-1.01-.32-1.57-.32-1.72 0-2.93 1.02-2.93 2.48 0 1.07.67 1.79 2.03 2.37.96.41 1.22.67 1.22 1.12 0 .51-.48.85-1.22.85-.74 0-1.52-.27-2.18-.72l-.38 2.03c.7.38 1.57.6 2.45.6.2 0 .39-.01.57-.04l-.32 1.5h1.81l.34-1.6c1.5-.34 2.51-1.35 2.51-2.77 0-1.14-.63-1.87-2.07-2.47-.96-.4-1.22-.65-1.22-1.07 0-.42.4-.72 1.04-.72.62 0 1.24.19 1.76.51l.36-1.93c-.06-.04-.12-.07-.2-.11zm1.23-3.63l-.33 1.53c-.53-.3-1.13-.51-1.76-.62l.33-1.53H18.7l-.33 1.53c-2.17.36-3.77 1.73-3.77 3.64 0 1.56.91 2.49 2.52 3.16.9.38 1.27.67 1.27 1.15 0 .55-.52.9-1.32.9-.83 0-1.73-.29-2.44-.77l-.4 2.12c.72.42 1.62.68 2.55.72l-.34 1.57h1.81l.34-1.57c2.24-.3 3.83-1.69 3.83-3.66 0-1.58-.91-2.52-2.58-3.19-.87-.35-1.21-.63-1.21-1.08 0-.48.46-.8 1.18-.8.65 0 1.31.2 1.84.53l.38-1.97c-.52-.28-1.1-.47-1.72-.56l.33-1.53h-1.8z" fill="white"/>
+                        </svg>
+                    </a>
+
+                    <!-- Zelle -->
+                    <a href="https://enroll.zellepay.com/" target="_blank" class="pay-link zelle" title="Zelle: 3526827635">
+                        <svg width="44" height="20" viewBox="0 0 74 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8.36 0H22.5l-1.04 4.67H9.82L4.67 14h9.55l-1.04 4.67H0L8.36 0zM51.5 0h5.2l-5.2 23.33h-5.2L51.5 0zM62.4 0h5.2l-5.2 23.33h-5.2L62.4 0zM25.5 6.67h11.17L25.5 18.67h11.17l-1.04 4.66H22.5l11.17-12H22.5l1.04-4.66h1.96zM41.5 6.67c2.88 0 5.2 2.09 5.2 4.67 0 .5-.08.97-.23 1.42L40.1 18h6.6l-1.04 4.67H33.5l7.28-8.31c.16-.4.25-.82.25-1.27 0-1.29-1.04-2.33-2.33-2.33-1.2 0-2.2.9-2.32 2.07l-4.9 1.1c.13-3.54 3.05-6.26 6.72-6.26h3.3z" fill="white"/>
+                        </svg>
+                    </a>
+
+                    <!-- Apple Pay -->
+                    <a href="tel:5616310415" class="pay-link applepay" title="Apple Pay: [Your Phone Number]">
+                        <svg width="44" height="20" viewBox="0 0 50 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9.1 2.83c-.6.7-1.56 1.25-2.52 1.17-.12-.96.35-1.98.9-2.61C8.1.67 9.14.17 10 .13c.1.99-.29 1.96-.9 2.7zm.89 1.4c-1.39-.08-2.58.79-3.24.79-.67 0-1.68-.75-2.78-.73C2.5 4.31.97 5.29.28 6.82c-1.42 2.44-.37 6.07 1 8.06.67.97 1.47 2.04 2.52 2.01 1-.04 1.39-.65 2.6-.65 1.22 0 1.57.65 2.62.63 1.09-.02 1.77-1 2.44-1.97.77-1.12 1.09-2.21 1.11-2.27-.02-.02-2.13-.82-2.15-3.24-.02-2.02 1.65-2.99 1.73-3.05-.95-1.4-2.42-1.55-2.96-1.59zM19.5 1.1h-3.12v15.07h1.93V11.1h2.72c2.48 0 4.22-1.7 4.22-4.99 0-3.3-1.7-5-4.75-5zm.45 8.32H18.3V2.74h1.6c1.72 0 2.65.93 2.65 3.33s-.93 3.35-2.6 3.35zm10.75-1.13c-1.49 0-2.6.8-2.97 2.02h-.08l-.23-1.85h-1.69c.05.88.1 1.9.1 3.1v6.6h1.92v-4.55h.06c.34 1.06 1.38 1.73 2.73 1.73 2.1 0 3.56-1.66 3.56-4.6 0-2.75-1.37-4.45-3.4-4.45zm-.51 7.4c-1.07 0-1.84-.87-1.84-2.16v-1.3c0-1.25.72-2.1 1.82-2.1 1.25 0 1.98 1.04 1.98 2.8 0 1.8-.71 2.76-1.96 2.76zm8.2 4.48c1.55 0 2.53-.74 2.9-2.06l.01-.01h.01l1.72-5.62c.06-.17.1-.35.1-.5h-1.9l-1.15 4.47h-.08l-1.16-4.47h-1.97l2.28 6.28-.12.39c-.23.74-.6 1.03-1.27 1.03-.13 0-.38-.01-.51-.04v1.47c.17.04.52.06.74.06z" fill="white"/>
+                        </svg>
+                    </a>
+
+                </div>
+                <p style="font-size:0.72rem;color:#bbb;margin-top:2px;">Cash App: $mielsimonee &nbsp;·&nbsp; Zelle: 3526827635 &nbsp;·&nbsp; Apple Pay: 5616310415</p>
+                <p style="font-size:0.75rem;color:#e87da6;font-weight:700;margin-top:10px;">⚠️ Your appointment is not confirmed until Miel Simone manually verifies your deposit.</p>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn-outline" onclick="goToStep(2)">← Back</button>
+                <button class="btn" onclick="submitBooking()">Submit Booking →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 4: SUCCESS -->
+    <div class="booking-panel" id="panel-4">
+        <div class="success-screen">
+            <div class="success-icon">🌸</div>
+            <div class="pending-badge">✅ Booking Submitted!</div>
+            <h2>You're All Set!</h2>
+            <div class="summary-card" id="successSummary" style="max-width:460px;margin:0 auto 24px;text-align:left;"></div>
+            <p>Your booking has been received! Please send your <strong>$10 deposit via Cash App to $mielsimonee</strong> if you haven't already. Miel Simone will reach out to confirm your appointment.</p>
+            <a href="index.html" class="btn" style="display:inline-block;max-width:300px;margin-top:28px;text-decoration:none;text-align:center;">Book Another Appointment</a>
+        </div>
+    </div>
+
+</div>
+
+<!-- ── INSTAGRAM SECTION ── -->
+<section class="instagram-section" data-aos="fade-up">
+    <p class="section-sub">Follow Along</p>
+    <h2 class="section-heading">Tag Our Page</h2>
+    <p style="font-size:0.85rem;color:#aaa;margin-bottom:28px;">Share your look and tag us — we love to see your transformation! 🌸</p>
+    <a href="https://www.instagram.com/thebeautybar.305/?hl=en" target="_blank" class="instagram-frame">
+        <img src="InstagramHandle.png" alt="TheBeautyBar305 Instagram">
+        <div class="instagram-overlay"><span>View on Instagram →</span></div>
+    </a>
+</section>
+
+<!-- ── RESCHEDULE SECTION ── -->
+<section class="reschedule-section" data-aos="fade-up">
+    <div class="reschedule-box">
+        <div>
+            <span class="reschedule-label">Need to Change Your Appointment?</span>
+            <h2>Reschedule</h2>
+            <p>Life happens! Fill out the form and we'll get you moved to a new time. No extra deposit needed — just make sure to reschedule at least <strong>24 hours in advance</strong>.</p>
+            <div class="reschedule-note">
+                📌 Your original $10 deposit transfers to your new appointment date. Cancellations made less than 24 hours before will forfeit the deposit.
+            </div>
+        </div>
+        <div class="reschedule-form">
+            <input type="text" id="rName" placeholder="Full Name" required>
+            <input type="tel" id="rPhone" placeholder="Phone Number" required>
+            <input type="text" id="rOldDate" placeholder="Current Appointment Date (e.g. 4/20/2026)">
+            <input type="text" id="rOldTime" placeholder="Current Appointment Time (e.g. 2:00 PM)">
+            <input type="text" id="rNewDate" placeholder="Preferred New Date (e.g. 4/25/2026)">
+            <input type="text" id="rNewTime" placeholder="Preferred New Time (e.g. 3:00 PM)">
+            <textarea id="rNotes" rows="2" placeholder="Any notes for Miel Simone..."></textarea>
+            <button class="btn" onclick="submitReschedule()">Request Reschedule →</button>
+            <div id="rescheduleSuccess" style="display:none;margin-top:16px;background:#e8f5ee;border-radius:14px;padding:16px 20px;font-size:0.85rem;color:#2e7d5a;font-weight:600;text-align:center;">
+                ✅ Reschedule request sent! Miel Simone will confirm your new time shortly.
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>&copy; 2026 TheBeautyBar305 by Miel Simone.</footer>
+
+<script>
+// ── NAV ──────────────────────────────────────────────────────
+function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('active');
+}
+(function() {
+    var path = window.location.pathname;
+    var file = path.substring(path.lastIndexOf('/') + 1);
+    if (!file || file === '') file = 'index.html';
+    document.querySelectorAll('.nav-links a').forEach(function(link) {
+        var href = link.getAttribute('href');
+        if (href === file) link.classList.add('active-link');
+    });
+})();
+
+AOS.init({ duration:1000, once:true });
+
+// ── STATE ────────────────────────────────────────────────────
+let selectedService = '', selectedPrice = '', selectedDate = '', selectedTime = '';
+
+// ── SLOT STORAGE ─────────────────────────────────────────────
+function getSlotStatus(d, t) { return 'available'; }
+
+// ── CALENDAR ─────────────────────────────────────────────────
+let viewDate = new Date();
+function renderCalendar() {
+    const cal = document.getElementById('calendar');
+    cal.innerHTML = '';
+    const m = viewDate.getMonth(), y = viewDate.getFullYear();
+    const today = new Date(); today.setHours(0,0,0,0);
+    document.getElementById('monthYear').innerText = viewDate.toLocaleString('default', { month:'long', year:'numeric' });
+    const firstDay = new Date(y, m, 1).getDay();
+    const totalDays = new Date(y, m+1, 0).getDate();
+    for (let i = 0; i < firstDay; i++) {
+        const e = document.createElement('div'); e.className = 'cal-day empty'; cal.appendChild(e);
+    }
+    for (let i = 1; i <= totalDays; i++) {
+        const d = document.createElement('div');
+        d.className = 'cal-day';
+        d.innerText = i;
+        const thisDate = new Date(y, m, i);
+        const dateStr = `${m+1}/${i}/${y}`;
+        if (thisDate < today) {
+            d.classList.add('past');
+        } else {
+            d.onclick = () => {
+                document.querySelectorAll('.cal-day').forEach(x => x.classList.remove('selected'));
+                d.classList.add('selected');
+                selectedDate = dateStr;
+                selectedTime = '';
+                document.getElementById('timeSection').style.display = 'block';
+                renderTimeSlots();
+            };
+            if (selectedDate === dateStr) d.classList.add('selected');
+        }
+        cal.appendChild(d);
+    }
+}
+function moveMonth(dir) { viewDate.setMonth(viewDate.getMonth() + dir); renderCalendar(); }
+
+// ── TIME SLOTS ───────────────────────────────────────────────
+const ALL_TIMES = [
+    '09:00 AM','09:15 AM','09:30 AM','09:45 AM',
+    '10:00 AM','10:15 AM','10:30 AM','10:45 AM',
+    '11:00 AM','11:15 AM','11:30 AM','11:45 AM',
+    '12:00 PM','12:15 PM','12:30 PM','12:45 PM',
+    '01:00 PM','01:15 PM','01:30 PM','01:45 PM',
+    '02:00 PM','02:15 PM','02:30 PM','02:45 PM',
+    '03:00 PM','03:15 PM','03:30 PM','03:45 PM',
+    '04:00 PM','04:15 PM','04:30 PM','04:45 PM',
+    '05:00 PM','05:15 PM','05:30 PM','05:45 PM',
+    '06:00 PM','06:15 PM','06:30 PM','06:45 PM',
+    '07:00 PM'
+];
+function renderTimeSlots() {
+    const c = document.getElementById('timeSlots');
+    c.innerHTML = '';
+
+    const now = new Date();
+    const [selMonth, selDay, selYear] = selectedDate.split('/').map(Number);
+    const isToday = (
+        selYear  === now.getFullYear() &&
+        selMonth === now.getMonth() + 1 &&
+        selDay   === now.getDate()
+    );
+
+    ALL_TIMES.forEach(t => {
+        const el = document.createElement('div');
+        el.className = 'time-slot';
+        el.innerText = t;
+
+        let isPast = false;
+        if (isToday) {
+            const [timePart, meridiem] = t.split(' ');
+            let [hours, minutes] = timePart.split(':').map(Number);
+            if (meridiem === 'PM' && hours !== 12) hours += 12;
+            if (meridiem === 'AM' && hours === 12) hours = 0;
+            const slotDate = new Date(selYear, selMonth - 1, selDay, hours, minutes);
+            isPast = slotDate <= now;
+        }
+
+        if (isPast) {
+            el.classList.add('booked');
+            el.title = 'This time has already passed';
+        } else {
+            el.onclick = () => {
+                document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                el.classList.add('selected');
+                selectedTime = t;
+            };
+            if (selectedTime === t) el.classList.add('selected');
+        }
+        c.appendChild(el);
+    });
+}
+
+// ── SERVICE SELECT ───────────────────────────────────────────
+function selectService(name, price, el) {
+    document.querySelectorAll('.service-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    selectedService = name;
+    selectedPrice = price;
+}
+
+// ── STEP NAVIGATION ──────────────────────────────────────────
+function goToStep(n) {
+    document.querySelectorAll('.booking-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + n).classList.add('active');
+    document.querySelectorAll('[id^="step-ind-"]').forEach((s, i) => {
+        s.classList.remove('active', 'done');
+        if (i + 1 < n) s.classList.add('done');
+        if (i + 1 === n) s.classList.add('active');
+    });
+    window.scrollTo({ top: document.getElementById('booking').offsetTop - 30, behavior:'smooth' });
+}
+
+function goToStep2() {
+    if (!selectedService) { alert('Please select a service.'); return; }
+    if (!selectedDate)    { alert('Please select a date.'); return; }
+    if (!selectedTime)    { alert('Please select a time slot.'); return; }
+    if (getSlotStatus(selectedDate, selectedTime) !== 'available') {
+        alert('That slot was just taken! Please choose another time.');
+        renderTimeSlots();
+        return;
+    }
+    document.getElementById('step2Summary').innerHTML = `
+        <h4>Your Selection</h4>
+        <div class="summary-row"><span>Service</span><span>${selectedService}</span></div>
+        <div class="summary-row"><span>Date</span><span>${selectedDate}</span></div>
+        <div class="summary-row"><span>Time</span><span>${selectedTime}</span></div>
+        <div class="summary-row"><span>Service Price</span><span>${selectedPrice}</span></div>
+        <div class="summary-row"><span>Deposit Due Now</span><span>$10.00</span></div>
+    `;
+    goToStep(2);
+}
+
+function goToStep3() {
+    const name  = document.getElementById('clientName').value.trim();
+    const phone = document.getElementById('clientPhone').value.trim();
+    const email = document.getElementById('clientEmail').value.trim();
+    const terms = document.getElementById('termsCheck').checked;
+    if (!name)  { alert('Please enter your full name.'); return; }
+    if (!phone) { alert('Please enter your phone number.'); return; }
+    if (!email) { alert('Please enter your email address.'); return; }
+    if (!terms) { alert('Please read and agree to the Salon Policies.'); return; }
+    goToStep(3);
+}
+
+function submitBooking() {
+    const bookingId = 'BB' + Date.now();
+    const name  = document.getElementById('clientName').value.trim();
+    const phone = document.getElementById('clientPhone').value.trim();
+    const email = document.getElementById('clientEmail').value.trim();
+    const notes = document.getElementById('clientNotes').value.trim();
+    const now   = new Date().toLocaleString('en-US', { dateStyle:'full', timeStyle:'short' });
+
+    const formData = new FormData();
+    formData.append('access_key', '06cebaa1-5c4e-4b36-a36d-e3d1b264e4fe');
+    formData.append('subject', `🌸 New Booking – ${name} | ${selectedDate} at ${selectedTime}`);
+    formData.append('from_name', 'TheBeautyBar305 Booking System');
+    formData.append('message',
+`═══════════════════════════════════
+  THEBEAUTYBAR305 — NEW BOOKING REQUEST
+═══════════════════════════════════
+
+  Booking ID : ${bookingId}
+  Submitted  : ${now}
+
+───────────────────────────────────
+  CLIENT INFO
+───────────────────────────────────
+  Name   : ${name}
+  Phone  : ${phone}
+  Email  : ${email}
+  Notes  : ${notes || 'None'}
+
+───────────────────────────────────
+  APPOINTMENT DETAILS
+───────────────────────────────────
+  Service    : ${selectedService}
+  Price      : ${selectedPrice}
+  Date       : ${selectedDate}
+  Time       : ${selectedTime}
+
+───────────────────────────────────
+  DEPOSIT
+───────────────────────────────────
+  Amount     : $10.00
+  Method     : Cash App ($mielsimonee)
+
+───────────────────────────────────
+  ACTION NEEDED
+───────────────────────────────────
+  1. Check your Cash App for the $10 deposit
+  2. Text or email the client to confirm:
+     ${phone} | ${email}
+
+═══════════════════════════════════
+  BeautyBar305 by Miel Simone · Miami, FL
+═══════════════════════════════════`
+    );
+    fetch('https://api.web3forms.com/submit', { method:'POST', body: formData }).catch(() => {});
+
+    document.getElementById('successSummary').innerHTML = `
+        <h4>Booking Ref: ${bookingId}</h4>
+        <div class="summary-row"><span>Name</span><span>${name}</span></div>
+        <div class="summary-row"><span>Service</span><span>${selectedService}</span></div>
+        <div class="summary-row"><span>Date &amp; Time</span><span>${selectedDate} at ${selectedTime}</span></div>
+        <div class="summary-row"><span>Deposit</span><span style="color:#4caf88;">$10 via Cash App</span></div>
+    `;
+    goToStep(4);
+}
+
+// ── RESCHEDULE ───────────────────────────────────────────────
+function submitReschedule() {
+    const name    = document.getElementById('rName').value.trim();
+    const phone   = document.getElementById('rPhone').value.trim();
+    const oldDate = document.getElementById('rOldDate').value.trim();
+    const oldTime = document.getElementById('rOldTime').value.trim();
+    const newDate = document.getElementById('rNewDate').value.trim();
+    const newTime = document.getElementById('rNewTime').value.trim();
+    const notes   = document.getElementById('rNotes').value.trim();
+
+    if (!name)  { alert('Please enter your full name.'); return; }
+    if (!phone) { alert('Please enter your phone number.'); return; }
+    if (!newDate || !newTime) { alert('Please enter your preferred new date and time.'); return; }
+
+    const formData = new FormData();
+    formData.append('access_key', '06cebaa1-5c4e-4b36-a36d-e3d1b264e4fe');
+    formData.append('subject', '🔄 Reschedule Request – ' + name + ' | New: ' + newDate + ' at ' + newTime);
+    formData.append('from_name', 'BeautyBar305 Booking System');
+    formData.append('message',
+'═══════════════════════════════════\n' +
+'  BEAUTYBAR305 — RESCHEDULE REQUEST\n' +
+'═══════════════════════════════════\n\n' +
+'  CLIENT INFO\n' +
+'───────────────────────────────────\n' +
+'  Name    : ' + name + '\n' +
+'  Phone   : ' + phone + '\n\n' +
+'  CURRENT APPOINTMENT\n' +
+'───────────────────────────────────\n' +
+'  Date    : ' + (oldDate || 'Not provided') + '\n' +
+'  Time    : ' + (oldTime || 'Not provided') + '\n\n' +
+'  REQUESTED NEW TIME\n' +
+'───────────────────────────────────\n' +
+'  Date    : ' + newDate + '\n' +
+'  Time    : ' + newTime + '\n\n' +
+'  Notes   : ' + (notes || 'None') + '\n\n' +
+'───────────────────────────────────\n' +
+'  No new deposit required.\n' +
+'  Contact client to confirm: ' + phone + '\n' +
+'═══════════════════════════════════'
+    );
+
+    fetch('https://api.web3forms.com/submit', { method:'POST', body: formData })
+        .then(() => {
+            document.getElementById('rescheduleSuccess').style.display = 'block';
+            ['rName','rPhone','rOldDate','rOldTime','rNewDate','rNewTime','rNotes'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+        })
+        .catch(() => { alert('Something went wrong. Please try again.'); });
+}
+
+renderCalendar();
+</script>
+</body>
+</html>

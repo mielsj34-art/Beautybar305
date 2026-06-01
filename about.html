@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Miel Simone | TheBeautyBar305</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <style>
+        :root {
+            --soft-pink: #FFD1DC;
+            --deep-pink: #F48FB1;
+            --glass: rgba(255, 255, 255, 0.85);
+            --bg: #fff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg);
+            color: #4a4a4a;
+            overflow-x: hidden;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 25px 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(244, 143, 177, 0.1);
+        }
+
+        .logo { font-family: 'Great Vibes', cursive; font-size: 2.5rem; color: var(--deep-pink); text-decoration: none; }
+        .menu-toggle { display: none; font-size: 1.5rem; cursor: pointer; background: none; border: none; color: #4a4a4a; }
+        .nav-links a { text-decoration: none; color: #666; margin-left: 40px; font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; transition: 0.3s; }
+        .nav-links a:hover { color: var(--deep-pink); }
+        .nav-links a.active-link { color: var(--deep-pink); font-weight: 700; }
+
+        /* ── ABOUT LAYOUT ── */
+        .about-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 160px 40px 100px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        /* ── PHOTO: natural aspect ratio, no fixed height ── */
+        .about-image {
+            position: relative;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(244,143,177,0.15);
+        }
+
+        .about-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+        }
+
+        .about-image::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: -20px;
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--soft-pink);
+            border-radius: 40px;
+            z-index: -1;
+        }
+
+        /* ── TEXT ── */
+        .about-text h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 5rem;
+            color: #d8819d;
+            margin-bottom: 10px;
+        }
+
+        .about-text .tagline {
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-size: 0.8rem;
+            color: var(--deep-pink);
+            font-weight: 700;
+            margin-bottom: 30px;
+            display: block;
+        }
+
+        .about-text p {
+            line-height: 2;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .signature {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.5rem;
+            color: var(--deep-pink);
+            margin-top: 40px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 40px;
+            margin-top: 50px;
+            padding-top: 40px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .stat-item h3 { font-size: 1.5rem; color: #333; }
+        .stat-item p { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: #aaa; margin: 0; }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            font-size: 0.7rem;
+            color: #bbb;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-top: 1px solid #fff0f3;
+        }
+
+        /* ── TABLET ── */
+        @media (max-width: 992px) {
+            nav { padding: 18px 20px; }
+            .menu-toggle { display: block; }
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%; left: 0;
+                width: 100%;
+                background: var(--glass);
+                backdrop-filter: blur(15px);
+                flex-direction: column;
+                padding: 20px;
+                border-bottom: 1px solid #eee;
+                text-align: center;
+            }
+            .nav-links.active { display: flex; }
+            .nav-links a { margin: 15px 0; font-size: 0.9rem; margin-left: 0; }
+
+            .about-container {
+                grid-template-columns: 1fr;
+                padding: 120px 30px 80px;
+                gap: 40px;
+                text-align: center;
+            }
+            .about-image { max-width: 480px; margin: 0 auto; }
+            .about-image::after { display: none; }
+            .stats { justify-content: center; flex-wrap: wrap; gap: 25px; }
+            .about-text h1 { font-size: 3.8rem; }
+        }
+
+        /* ── MOBILE ── */
+        @media (max-width: 480px) {
+            .about-container { padding: 100px 20px 60px; gap: 30px; }
+            .about-text h1 { font-size: 2.8rem; }
+            .about-image { border-radius: 28px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="logo">TheBeautyBar305</a>
+    <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+    <div class="nav-links" id="navLinks">
+        <a href="services.html">Services</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="about.html">About Me</a>
+        <a href="index.html">Book Now</a>
+    </div>
+</nav>
+
+<div class="about-container">
+    <div class="about-image" data-aos="fade-right">
+        <img src="About.jpeg" alt="Miel Simone">
+    </div>
+
+    <div class="about-text" data-aos="fade-left">
+        <span class="tagline">The Artist Behind the Art</span>
+        <h1>Miel Simone</h1>
+
+        <p>Welcome to <strong>TheBeautyBar305</strong>. My mission is simple: to provide high-quality, luxury hair artistry that enhances your natural beauty and boosts your confidence.</p>
+
+        <p>Based in the heart of Miami, I specialize in the "melt" technique—creating frontal and closure installs that look exactly like scalp. I believe that hair isn't just a service, it's an investment in yourself.</p>
+
+        <p>Whether you're looking for a precision loc retwist or a flawless custom wig install, I prioritize hair health and detailed craftsmanship in every appointment. I can't wait to see you in my chair.</p>
+
+        <div class="stats">
+            <div class="stat-item">
+                <h3>7+</h3>
+                <p>Years Experience</p>
+            </div>
+            <div class="stat-item">
+                <h3>100%</h3>
+                <p>Luxury Service</p>
+            </div>
+            <div class="stat-item">
+                <h3>305</h3>
+                <p>Miami Area</p>
+            </div>
+        </div>
+
+        <div class="signature">Miel Simone</div>
+    </div>
+</div>
+
+<footer>&copy; 2026 TheBeautyBar305 by Miel Simone. All Rights Reserved.</footer>
+
+<script>
+function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('active');
+}
+(function() {
+    var path = window.location.pathname;
+    var file = path.substring(path.lastIndexOf('/') + 1);
+    if (!file || file === '') file = 'index.html';
+    document.querySelectorAll('.nav-links a').forEach(function(link) {
+        if (link.getAttribute('href') === file) link.classList.add('active-link');
+    });
+})();
+AOS.init({ duration: 1000, once: true });
+</script>
+</body>
+</html>
